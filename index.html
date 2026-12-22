@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kg į litrus</title>
-<meta name="claude:search" content="Kilogramų arba tonų perskaičiavimas į litrus pagal produkto tankį. Prie produkto įrašomas svoris, iškart rodomi suapvalinti litrai, Enter juos nukopijuoja. Švari balta kortelė su produktų eilutėmis. Produktų sąrašą galima įklijuoti iš Excel. Density converter, kg to litres calculator.">
+<title>Vėžliukas 🐢</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐢%3C/text%3E%3C/svg%3E">
+<meta name="claude:search" content="Vėžliukas – kg, tonų, m³ ir litrų skaičiuoklė pagal produkto tankį, bet kuria kryptimi. Prie produkto įrašomas kiekis, iškart rodomas atsakymas, Enter jį nukopijuoja. Produktų sąrašą galima įklijuoti iš Excel. Šviesiai mėlynas dizainas, balta kortelė su produktų eilutėmis. Density converter, unit calculator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f5,#121415);--card:light-dark(#fff,#1b1e20);--ink:light-dark(#14181a,#eef0f1);--dim:light-dark(#666d72,#9aa2a7);--line:light-dark(#e1e4e6,#2e3336);--hot:light-dark(#0b6470,#5cc0cc);--tint:light-dark(#e8f2f3,#17343a);--err:light-dark(#b42318,#ff9b8a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#e6f1fd;--card:#fff;--ink:#14263c;--dim:#4a6380;--line:#c9dff7;--hot:#1f5fae;--tint:#dcebfc;--err:#a3261b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Geist,system-ui,sans-serif}
 main{max-width:680px;margin:clamp(16px,6vh,64px) auto;padding:0 16px}
@@ -16,11 +16,15 @@ input,textarea,button,select{font:inherit;color:inherit;background:none;border:1
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--hot);outline-offset:1px}
 [hidden]{display:none!important}
-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
 h1{font-size:24px;line-height:1.1;font-weight:600;letter-spacing:-.02em;margin:0 auto 0 0}
+.units{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:10px;align-items:center;margin-bottom:12px}
+#swap{background:var(--card);color:var(--hot);padding:0;font-size:20px}
 .seg{display:flex;background:var(--line);border-radius:10px;padding:3px}
-.seg button{border:0;min-height:38px;min-width:46px;border-radius:8px;padding:0 12px;color:var(--dim)}
-.seg [aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:500}
+.seg{position:relative;margin-left:28px}
+.seg::before{content:attr(aria-label);position:absolute;left:-28px;top:50%;transform:translateY(-50%);font-weight:600}
+.seg button{flex:1;white-space:nowrap;border:0;min-height:38px;border-radius:8px;padding:0 12px;color:var(--dim)}
+.seg [aria-pressed=true]{background:var(--card);color:var(--hot);font-weight:600}
 #edit{display:grid;place-items:center;width:44px;padding:0;background:var(--card);color:var(--dim)}
 #edit[aria-expanded=true]{color:var(--hot);border-color:var(--hot)}
 #q{width:100%;background:var(--card);margin-bottom:12px}
@@ -42,17 +46,22 @@ textarea{width:100%;min-height:200px;resize:vertical;display:block}
 .foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .foot select{margin-right:auto;background:var(--card)}
 #save{background:var(--hot);border-color:var(--hot);color:var(--card);font-weight:500;padding-inline:20px}
-@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.row label{grid-column:1/-1}}
+@media(max-width:520px){.units{grid-template-columns:minmax(0,1fr) 44px}#swap{grid-area:1/2/3/3;height:100%;writing-mode:vertical-rl;display:grid;place-items:center}.row{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.row label{grid-column:1/-1}}
 </style>
 </head>
 <body>
 <main>
 <header>
-<h1>Kg į litrus</h1>
-<div class="seg" role="group" aria-label="Svorio vienetai"><button data-u="kg">kg</button><button data-u="t">t</button></div>
+<h1>Vėžliukas 🐢</h1>
 <button id="edit" aria-expanded="false" aria-label="Produktai" title="Produktai"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 15l.7-3.3L12 3.4a1.6 1.6 0 0 1 2.3 0l.3.3a1.6 1.6 0 0 1 0 2.3l-8.300 8.300z"/></svg></button>
-<input type="hidden" id="unit" value="kg">
 </header>
+<div class="units">
+<div class="seg" id="from" role="group" aria-label="Iš"></div>
+<div class="seg" id="to" role="group" aria-label="Į"></div>
+<button id="swap" aria-label="Sukeisti" title="Sukeisti">⇄</button>
+</div>
+<input type="hidden" id="unit" value="kg">
+<input type="hidden" id="target" value="l">
 <input id="q" placeholder="Ieškoti" aria-label="Ieškoti produkto" autocomplete="off" hidden>
 <div id="list"></div>
 <p id="none" hidden>Nerasta</p>
@@ -60,7 +69,7 @@ textarea{width:100%;min-height:200px;resize:vertical;display:block}
 <label for="src">Produktas ir tankis, kg/l</label>
 <textarea id="src" spellcheck="false"></textarea>
 <p id="err" role="alert"></p>
-<div class="foot"><select id="round" aria-label="Apvalinimas"><option value="0">Apvalinti iki 1 l</option><option value="1">Apvalinti iki 0,1 l</option><option value="-1">Apvalinti iki 10 l</option></select><button id="save">Išsaugoti</button></div>
+<div class="foot"><select id="round" aria-label="Kg ir litrų apvalinimas"><option value="0">Kg ir l: iki 1</option><option value="1">Kg ir l: iki 0,1</option><option value="-1">Kg ir l: iki 10</option></select><button id="save">Išsaugoti</button></div>
 </section>
 </main>
 <script>
@@ -75,32 +84,39 @@ const store = {
 let products = store.get('products', PRODUCTS);
 let rows = [];
 
-const parseWeight = (text, unit) => {
-  let s = text.toLowerCase().replace(/\s/g, '');
-  if (s.endsWith(unit)) s = s.slice(0, -unit.length);
-  if (unit === 'kg' && /^[1-9]\d{0,2}(\.\d{3})+$|^[1-9]\d{0,2}(,\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');
+const UNITS = {
+  kg: { label: 'kg', suffix: /kg$/, bulk: true, kg: () => 1 },
+  t: { label: 't', suffix: /t$/, bulk: false, kg: () => 1000 },
+  m3: { label: 'm³', suffix: /m[3³]$/, bulk: false, kg: d => 1000 * d },
+  l: { label: 'l', suffix: /l$/, bulk: true, kg: d => d }
+};
+const parseAmount = (text, unit) => {
+  let s = text.toLowerCase().replace(/\s/g, '').replace(UNITS[unit].suffix, '');
+  if (UNITS[unit].bulk && /^[1-9]\d{0,2}(\.\d{3})+$|^[1-9]\d{0,2}(,\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');
   return /^\d+([.,]\d+)?$/.test(s) ? Number(s.replace(',', '.')) : NaN;
 };
-const toLitres = (weight, unit, density, digits) => {
-  const litres = weight * (unit === 't' ? 1000 : 1) / density;
+const roundTo = (n, digits) => {
   const f = 10 ** digits;
-  return Math.round(litres * f) / f;
+  return Math.round(n * f) / f;
 };
+const convert = (amount, unit, target, density, digits) =>
+  roundTo(amount * UNITS[unit].kg(density) / UNITS[target].kg(density), UNITS[target].bulk ? digits : 3);
 const show = (n, digits = 3) => n.toLocaleString('lt-LT', { maximumFractionDigits: digits });
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 const update = row => {
   const text = row.input.value.trim();
   const unit = $('unit').value;
-  const digits = Number($('round').value);
-  const weight = parseWeight(text, unit);
-  const valid = text !== '' && !Number.isNaN(weight);
-  const litres = valid ? toLitres(weight, unit, row.density, digits) : 0;
-  row.copy = valid ? litres.toFixed(Math.max(digits, 0)).replace('.', ',') : '';
+  const target = $('target').value;
+  const amount = parseAmount(text, unit);
+  const valid = text !== '' && !Number.isNaN(amount);
+  const result = valid ? convert(amount, unit, target, row.density, Number($('round').value)) : 0;
+  const density = show(row.density, 5);
+  row.copy = valid ? String(result).replace('.', ',') : '';
   row.out.disabled = !valid;
   row.out.classList.remove('ok');
-  row.out.textContent = valid ? `${show(litres, Math.max(digits, 0))} l` : text ? 'Netinka' : 'l';
-  row.info.textContent = valid ? `${show(weight)} ${unit} ÷ ${show(row.density, 5)}` : `${show(row.density, 5)} kg/l`;
+  row.out.textContent = valid ? `${show(result)} ${UNITS[target].label}` : text ? 'Netinka' : UNITS[target].label;
+  row.info.textContent = valid ? `${show(amount)} ${UNITS[unit].label} · ${density} kg/l` : `${density} kg/l`;
 };
 const copy = async row => {
   if (!row.copy) return;
@@ -131,7 +147,7 @@ const render = (values = {}) => {
   rows = products.map(([name, density], i) => {
     const el = document.createElement('div');
     el.className = 'row';
-    el.innerHTML = `<label for="w${i}"><b></b><small></small></label><input id="w${i}" inputmode="decimal" autocomplete="off"><button class="out" title="Kopijuoti litrus"></button>`;
+    el.innerHTML = `<label for="w${i}"><b></b><small></small></label><input id="w${i}" inputmode="decimal" autocomplete="off"><button class="out" title="Kopijuoti"></button>`;
     const row = { name, density, el, copy: '', info: el.querySelector('small'), input: el.querySelector('input'), out: el.querySelector('button') };
     el.querySelector('b').textContent = name;
     row.input.value = values[name] ?? '';
@@ -145,9 +161,11 @@ const render = (values = {}) => {
   setUnit();
   filter();
 };
+const SIDES = [['from', 'unit'], ['to', 'target']];
 const setUnit = () => {
-  for (const b of document.querySelectorAll('[data-u]')) b.setAttribute('aria-pressed', b.dataset.u === $('unit').value);
-  for (const r of rows) { r.input.placeholder = $('unit').value; update(r); }
+  for (const [box, field] of SIDES)
+    for (const b of $(box).children) b.setAttribute('aria-pressed', b.dataset.u === $(field).value);
+  for (const r of rows) { r.input.placeholder = UNITS[$('unit').value].label; update(r); }
 };
 const values = () => Object.fromEntries(rows.map(r => [r.name, r.input.value]));
 const parseList = text => {
@@ -173,7 +191,22 @@ const togglePanel = open => {
 
 $('q').oninput = filter;
 $('q').onkeydown = e => { if (e.key === 'Enter') rows.find(r => !r.el.hidden)?.input.focus(); };
-for (const b of document.querySelectorAll('[data-u]')) b.onclick = () => { $('unit').value = b.dataset.u; store.set('unit', b.dataset.u); setUnit(); };
+const choose = (unit, target) => {
+  $('unit').value = unit;
+  $('target').value = target;
+  setUnit();
+};
+for (const [box] of SIDES) {
+  $(box).innerHTML = Object.entries(UNITS).map(([u, { label }]) => `<button data-u="${u}">${label}</button>`).join('');
+  $(box).onclick = e => {
+    const picked = e.target.dataset.u;
+    if (!picked) return;
+    const { value: unit } = $('unit'), { value: target } = $('target');
+    if (box === 'from') choose(picked, picked === target ? unit : target);
+    else choose(picked === unit ? target : unit, picked);
+  };
+}
+$('swap').onclick = () => choose($('target').value, $('unit').value);
 $('round').onchange = () => { store.set('round', $('round').value); rows.forEach(update); };
 $('edit').onclick = () => togglePanel($('panel').hidden);
 $('save').onclick = () => {
@@ -188,7 +221,8 @@ $('save').onclick = () => {
 };
 
 const start = d => {
-  $('unit').value = store.get('unit', 'kg');
+  $('unit').value = d?.unit ?? 'kg';
+  $('target').value = d?.target ?? 'l';
   $('round').value = store.get('round', '0');
   $('q').value = d?.q ?? '';
   render(d?.values);
@@ -196,7 +230,7 @@ const start = d => {
   else (products.length > 6 ? $('q') : rows[0].input).focus();
 };
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ q: $('q').value, values: values(), src: $('panel').hidden ? null : $('src').value }));
+hot?.snapshot?.(() => ({ unit: $('unit').value, target: $('target').value, q: $('q').value, values: values(), src: $('panel').hidden ? null : $('src').value }));
 if (hot?.ready) hot.ready(start); else start(hot?.data);
 }
 </script>
